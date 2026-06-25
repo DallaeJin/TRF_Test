@@ -1,0 +1,18 @@
+# 내부 문서 (공유 제외)
+*.pptx
+*.ppt
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+
+# 환경설정
+.env
+*.env
+
+# OS
+.DS_Store

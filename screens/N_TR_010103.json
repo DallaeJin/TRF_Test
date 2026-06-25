@@ -1,0 +1,212 @@
+{
+  "screenId": "N_TR_010103",
+  "screenName": "이체확인",
+  "figmaNodeId": "32:4432",
+  "description": "부가정보 입력 및 입력정보 확인 화면. 출금/입금 통장 표기, 입금인 코드, 거래메모, 이체수수료 부담 방식 설정 가능. 예약이체 선택 시 날짜/시간 선택 UI 노출. 출금계좌 타행(오픈뱅킹) 선택 시 예약이체 및 추가정보 버튼 미노출. [이체] 버튼 탭 시 입력정보 확인 바텀시트 호출.",
+  "title": "이체 확인",
+  "guideText": "아래 이체 정보를 확인하고 '다음' 이라고 입력해주세요",
+  "displayInfo": [
+    {
+      "id": "transferSummary",
+      "template": "{recipientName}님께\n{amount}원을 이체합니다",
+      "subTemplate": "{toBank} {toAccountNumber}"
+    },
+    {
+      "id": "fromAccountLabel",
+      "label": "출금통장표기",
+      "valueTemplate": "{fromAccountHolder}",
+      "maxLength": 7,
+      "unit": "한글"
+    },
+    {
+      "id": "toAccountLabel",
+      "label": "입금통장표기",
+      "valueTemplate": "{toAccountHolder}",
+      "maxLength": 7,
+      "unit": "한글"
+    },
+    {
+      "id": "cmsCode",
+      "label": "입금인 코드",
+      "valueTemplate": "{cmsCode}",
+      "maxLength": 19,
+      "unit": "영문, 숫자"
+    },
+    {
+      "id": "memo",
+      "label": "거래메모",
+      "valueTemplate": "{memo}",
+      "maxLength": 10,
+      "unit": "한글"
+    },
+    {
+      "id": "transferFee",
+      "label": "이체수수료",
+      "valueTemplate": "{feeAmount}원"
+    },
+    {
+      "id": "feePayerOption",
+      "label": "수수료 부담",
+      "options": [
+        { "id": "recipient", "label": "수취인이 부담할게요", "description": "받는분이 부담하는 경우, 이체금액에서 수수료 제외 후 이체" },
+        { "id": "separate", "label": "이체금액과 수수료 내역 별도 표기", "description": "이체금액과 수수료 내역을 따로 표기하는 경우, 통장에 구분되어 표기" }
+      ]
+    },
+    {
+      "id": "notificationPhone",
+      "label": "휴대폰번호",
+      "description": "이체오류 시 안내 받을 휴대폰 번호 입력",
+      "dataSource": "고객원장 연락처(최초), 이후 마지막 거래 시 입력했던 연락처"
+    }
+  ],
+  "inputFields": [
+    {
+      "id": "scheduledTransfer",
+      "label": "예약이체",
+      "type": "checkbox",
+      "default": false,
+      "hiddenWhen": "출금계좌가 타행(오픈뱅킹)인 경우"
+    },
+    {
+      "id": "scheduledDate",
+      "label": "날짜",
+      "type": "datePicker",
+      "visibleWhen": "scheduledTransfer == true",
+      "constraints": "현재 시각 기준 최소 10분 이후, 최대 3개월 이내"
+    },
+    {
+      "id": "scheduledTime",
+      "label": "시간",
+      "type": "timePicker",
+      "visibleWhen": "scheduledTransfer == true",
+      "constraints": "현재 시각 기준 최소 10분 이후"
+    }
+  ],
+  "uiRules": [
+    "출금계좌 타행(오픈뱅킹) 선택 시 예약이체 및 추가정보 선택 버튼 미노출(Hidden) 처리.",
+    "출금계좌 타행(오픈뱅킹) 선택 시 출금통장 표기 Default: '$은행/금융사명$오픈$예금주명$'.",
+    "출금계좌 타행(오픈뱅킹) 선택 시 이체금액 1천만원 이상이면 경고 메시지 노출.",
+    "예약이체는 현재 시각 기준 최소 10분 이후, 최대 3개월 이내만 선택 가능.",
+    "예약이체는 간편이체 대상이 아님 (계좌 비밀번호+OTP 인증 필요).",
+    "토/일/공휴일 예약이체 선택 시 이체 실패 시 별도 연락이 불가하다는 안내 제공.",
+    "[이체] 버튼 탭 시 입력정보 확인 바텀시트(N_TR_010103_B02) 호출.",
+    "전화번호 입력양식 비정상 입력 시 [이체] 버튼 탭 시 검증 후 Alert 호출 (버튼 활성화에는 영향 없음).",
+    "[이체] 버튼은 입력 완료 전까지 비활성화 상태.",
+    "오류 메시지 출력 영역이 별도로 존재."
+  ],
+  "actions": [
+    {
+      "id": "transfer",
+      "label": "이체",
+      "type": "primary",
+      "action": "openBottomSheet",
+      "bottomSheetRef": "N_TR_010103_B02"
+    },
+    {
+      "id": "multiTransfer",
+      "label": "여러건이체",
+      "type": "secondary",
+      "bottomSheetRef": "N_TR_010103_B01"
+    },
+    {
+      "id": "saveTransaction",
+      "label": "거래담기",
+      "type": "outline"
+    }
+  ],
+  "alerts": [
+    {
+      "id": "duplicate_transfer_today",
+      "message": "오늘 같은 분에게 동일한 금액을 이체했습니다. 한 번 더 이체하시겠어요?",
+      "actions": ["취소", "확인"],
+      "trigger": "당일 동일 수취인 동일 금액 이체 이력 존재 시"
+    },
+    {
+      "id": "duplicate_approval_request",
+      "message": "오늘 결재요청한 동일한 이체 건이 있습니다. 한번 더 요청하시겠어요?",
+      "actions": ["취소", "확인"],
+      "trigger": "당일 동일 결재요청 건 존재 시"
+    },
+    {
+      "id": "scheduled_transfer_confirm",
+      "title": "선택한 일시로 예약이체를 등록하시겠어요?",
+      "message": "토/일/공휴일을 선택했다면 이체 실패 시 별도의 연락을 드릴 수 없으니 유의해주세요.",
+      "actions": ["취소", "확인"],
+      "trigger": "예약이체 날짜/시간 선택 완료 시"
+    },
+    {
+      "id": "open_banking_over_limit_103",
+      "message": "다른은행 계좌에서 이체하는 경우, 1,000만원 이하로 입력해주세요.",
+      "trigger": "출금계좌 타행(오픈뱅킹) 선택 시 이체금액 1,000만원 이상인 경우"
+    },
+    {
+      "id": "invalid_phone_format",
+      "message": "전화번호 형식이 올바르지 않습니다.",
+      "trigger": "전화번호 입력양식 비정상 입력 후 [이체] 버튼 탭 시"
+    },
+    {
+      "id": "virtual_account_notice",
+      "message": "가상계좌는 본인계좌가 아니며, 입금 시 이용기관 명의의 수납계좌로 입금됩니다.",
+      "trigger": "가상계좌로 이체 시도 시"
+    }
+  ],
+  "subScreens": {
+    "N_TR_010103_B01": {
+      "id": "N_TR_010103_B01",
+      "name": "여러건이체 선택",
+      "description": "이체 목적 선택 (급여/급여 외). 급여 선택 시 [급여이체] 메뉴로 이동, 급여 외 선택 시 [여러건이체] 메뉴로 이동."
+    },
+    "N_TR_010103_B02": {
+      "id": "N_TR_010103_B02",
+      "name": "입력정보 확인 바텀시트",
+      "description": "이체 직전 입력정보 최종 확인 바텀시트. 즉시이체와 예약이체 각각 상이한 플로우로 진행.",
+      "authFlows": {
+        "instant_transfer": {
+          "singleApprover_simplePay_under100만": "[이체 완료] 화면 이동",
+          "singleApprover_simplePay_over100만_or_noSimplePay": "[OTP 인증] → [이체 완료] 화면 이동",
+          "singleApprover_multiStep": "[결재선 선택](단독결재 결재선) → [결재요청] → [OTP 인증] → [이체 완료] 화면 이동",
+          "others_multiStep": "[결재선 선택] → [결재요청] → [이용자비밀번호 인증] → [결재요청 완료] 화면 이동",
+          "openBanking": "계좌비밀번호 입력 없이 로그인 인증수단(공동인증서/금융인증서)으로 인증 후 [이체 완료] 화면 이동"
+        },
+        "scheduled_transfer": {
+          "singleApprover_simplePay_anyAmount": "[OTP 인증] → [예약이체 완료] 화면 이동",
+          "singleApprover_multiStep": "[결재선 선택](단독결재 결재선) → [결재요청] → [OTP 인증] → [예약이체 완료] 화면 이동",
+          "others_multiStep": "[결재선 선택] → [결재요청] → [이용자비밀번호 인증] → [결재요청 완료] 화면 이동",
+          "note": "예약이체는 간편이체 대상 아님 (금액 무관하게 OTP 인증 필요)"
+        }
+      }
+    }
+  },
+  "apiCall": {
+    "endpoint": "/api/transfer/execute",
+    "method": "POST",
+    "requestBody": {
+      "fromAccountNumber": "{fromAccountNumber}",
+      "toBank":            "{toBank}",
+      "toAccountNumber":   "{toAccountNumber}",
+      "amount":            "{amount}",
+      "scheduled":         "{scheduledTransfer}"
+    },
+    "mockResponse": {
+      "status":            "success",
+      "txId":              "TX202406250001",
+      "completedAt":       "2026-06-25T10:30:00+09:00",
+      "fromAccountNumber": "110-541-888111",
+      "toAccountNumber":   "110-541-888293",
+      "amount":            300000
+    }
+  },
+  "nextStepId": {
+    "default": "N_TR_010104_success",
+    "conditions": [
+      { "if": "transfer_failed",          "goto": "N_TR_010104_fail" },
+      { "if": "scheduledTransfer == true", "goto": "N_TR_010104_scheduled" }
+    ]
+  },
+  "agentMessages": {
+    "confirm": "이체 정보를 확인해주세요.\n\n| 항목 | 내용 |\n|------|------|\n| 받는 분 | {recipientName} |\n| 수신 계좌 | {toBank} {toAccountNumber} |\n| 출금 계좌 | {fromBank} {fromAccountNumber} |\n| 이체 금액 | **{amount}원** |\n\n내용이 맞으면 아래 버튼을 눌러 이체를 진행해주세요.",
+    "processing": "이체를 처리하고 있습니다. 잠시만 기다려주세요...",
+    "scheduledGuide": "예약이체를 설정합니다.\n\n예약 가능 시간: 현재 시각 기준 **최소 10분 이후**, **최대 3개월 이내**\n\n토/일/공휴일 이체 실패 시 별도 연락이 불가하오니 유의해주세요.",
+    "openBankingRestriction": "다른은행 계좌에서 이체하는 경우 예약이체와 추가정보 설정은 이용할 수 없습니다."
+  }
+}

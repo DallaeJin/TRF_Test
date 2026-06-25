@@ -1,0 +1,37 @@
+{
+  "screenId": "N_TR_100102_P01",
+  "screenName": "이체한도초과안내",
+  "figmaNodeId": "32:5863",
+  "title": "이체 한도 초과",
+  "guideText": "입력하신 금액이 이체 한도를 초과했습니다.",
+  "displayInfo": [
+    {
+      "id": "limitInfo",
+      "label": "1회 이체 한도",
+      "valueTemplate": "{currentLimit}원"
+    },
+    {
+      "id": "requestedAmount",
+      "label": "요청 금액",
+      "valueTemplate": "{requestedAmount}원"
+    }
+  ],
+  "actions": [
+    {
+      "id": "changeLimit",
+      "label": "이체한도 변경",
+      "type": "primary",
+      "goto": "__이체한도변경플로우__"
+    },
+    {
+      "id": "cancel",
+      "label": "취소",
+      "type": "secondary",
+      "goto": null
+    }
+  ],
+  "nextStepId": null,
+  "agentMessages": {
+    "limitExceeded": "입력하신 금액이 1회 이체 한도를 초과했습니다.\n\n| 항목 | 금액 |\n|------|------|\n| 1회 이체 한도 | {currentLimit}원 |\n| 요청 금액 | {requestedAmount}원 |\n\n이체한도를 변경하시겠습니까?"
+  }
+}

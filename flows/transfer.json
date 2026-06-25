@@ -1,0 +1,23 @@
+{
+  "flowId": "transfer",
+  "flowName": "일반이체",
+  "version": "1.0.0",
+  "triggerKeywords": ["이체", "송금", "보내기", "계좌이체", "돈보내기", "입금"],
+  "entryScreenId": "N_TR_010101",
+  "steps": [
+    "N_TR_010101",
+    "N_TR_010102",
+    "N_TR_010103",
+    "N_TR_010104_success"
+  ],
+  "conditionalScreens": [
+    "N_TR_010104_fail",
+    "N_TR_010104_scheduled",
+    "N_TR_100102_P01"
+  ],
+  "sharedScreens": [
+    "공통_은행증권사선택",
+    "공통_출금계좌선택",
+    "공통_계좌비밀번호입력"
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "screenId": "N_TR_010104_success",
+  "screenName": "이체완료",
+  "figmaNodeId": "32:4922",
+  "description": "즉시이체 완료 화면. 이체 완료 메시지와 처리결과(출금계좌, 입금계좌, 수수료 등) 상세내역 표시. 상세내역 아코디언, 공유(문자/카카오톡), 추가이체 기능 제공. 자주쓰는 계좌 등록/해제 가능.",
+  "title": "이체 완료",
+  "guideText": "",
+  "displayInfo": [
+    {
+      "id": "successMessage",
+      "template": "{recipientName}님께 {amount}원을 이체하였습니다."
+    },
+    {
+      "id": "processingResult",
+      "label": "처리결과",
+      "value": "정상"
+    },
+    {
+      "id": "fromAccount",
+      "label": "출금계좌",
+      "valueTemplate": "{fromAccountNumber}"
+    },
+    {
+      "id": "fromAccountLabel",
+      "label": "출금통장표기",
+      "valueTemplate": "{fromAccountLabel}"
+    },
+    {
+      "id": "toAccount",
+      "label": "입금계좌",
+      "valueTemplate": "{toBank} {toAccountNumber}"
+    },
+    {
+      "id": "toAccountLabel",
+      "label": "입금통장표기",
+      "valueTemplate": "{toAccountLabel}"
+    },
+    {
+      "id": "fee",
+      "label": "발생 수수료",
+      "valueTemplate": "{feeAmount}원"
+    },
+    {
+      "id": "feePayerType",
+      "label": "수수료 부담",
+      "valueTemplate": "{feePayerType}"
+    },
+    {
+      "id": "feeDiscountReason",
+      "label": "수수료 우대사유",
+      "valueTemplate": "{feeDiscountReason}"
+    },
+    {
+      "id": "cmsCode",
+      "label": "입금인코드",
+      "valueTemplate": "{cmsCode}"
+    },
+    {
+      "id": "memo",
+      "label": "거래메모",
+      "valueTemplate": "{memo}"
+    },
+    {
+      "id": "txId",
+      "label": "거래번호",
+      "valueTemplate": "{txId}"
+    },
+    {
+      "id": "completedAt",
+      "label": "처리일시",
+      "valueTemplate": "{completedAt}"
+    }
+  ],
+  "uiRules": [
+    "이체 완료 후 자주쓰는 계좌 등록/해제 가능.",
+    "상세내역 아코디언으로 이체 세부 정보 확인 가능.",
+    "공유 버튼 탭 시 문자 또는 카카오톡으로 이체 내역 공유 가능 (N_TR_100101_B01).",
+    "추가이체 버튼으로 연속 이체 가능.",
+    "이체내역 버튼으로 이체 결과 내역 확인 가능."
+  ],
+  "actions": [
+    {
+      "id": "confirm",
+      "label": "확인",
+      "type": "primary"
+    },
+    {
+      "id": "share",
+      "label": "공유",
+      "type": "icon",
+      "screenRef": "N_TR_100101_B01",
+      "options": ["문자", "카카오톡"]
+    },
+    {
+      "id": "viewDetail",
+      "label": "상세내역",
+      "type": "accordion"
+    },
+    {
+      "id": "additionalTransfer",
+      "label": "추가이체",
+      "type": "secondary"
+    },
+    {
+      "id": "viewHistory",
+      "label": "이체내역",
+      "type": "link"
+    }
+  ],
+  "alerts": [
+    {
+      "id": "favorite_added",
+      "message": "자주쓰는 계좌로 등록했습니다.",
+      "type": "toast"
+    },
+    {
+      "id": "favorite_removed",
+      "message": "자주쓰는 계좌에서 해제했습니다.",
+      "type": "toast"
+    }
+  ],
+  "nextStepId": null,
+  "agentMessages": {
+    "success": "이체가 완료되었습니다!\n\n| 항목 | 내용 |\n|------|------|\n| 받는 분 | {recipientName} |\n| 이체 금액 | **{amount}원** |\n| 수신 계좌 | {toBank} {toAccountNumber} |\n| 거래번호 | {txId} |\n| 처리일시 | {completedAt} |\n\n이체가 정상적으로 완료되었습니다.",
+    "shareGuide": "이체 내역을 공유하시겠어요? 문자 또는 카카오톡으로 보낼 수 있습니다.",
+    "favoriteAdded": "자주쓰는 계좌로 등록했습니다.",
+    "favoriteRemoved": "자주쓰는 계좌에서 해제했습니다."
+  }
+}

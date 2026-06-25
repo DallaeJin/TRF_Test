@@ -1,0 +1,102 @@
+{
+  "screenId": "N_TR_010104_fail",
+  "screenName": "이체실패",
+  "figmaNodeId": "32:4978",
+  "description": "즉시이체 실패 화면. 이체 실패 메시지와 오류 원인 표시. 처리결과는 '오류'로 표기. 상세내역 아코디언 제공. 추가이체 버튼으로 재시도 가능.",
+  "title": "이체 실패",
+  "guideText": "이체 처리 중 오류가 발생했습니다.",
+  "displayInfo": [
+    {
+      "id": "failMessage",
+      "template": "{recipientName}님께 {amount}원 이체를 실패하였습니다."
+    },
+    {
+      "id": "processingResult",
+      "label": "처리결과",
+      "value": "오류"
+    },
+    {
+      "id": "errorMessage",
+      "label": "오류 원인",
+      "valueTemplate": "{errorMessage}",
+      "example": "상대 기관에서 처리가 지연되고 있어 응답을 받지 못했습니다."
+    },
+    {
+      "id": "fromAccount",
+      "label": "출금계좌",
+      "valueTemplate": "{fromAccountNumber}"
+    },
+    {
+      "id": "fromAccountLabel",
+      "label": "출금통장표기",
+      "valueTemplate": "{fromAccountLabel}"
+    },
+    {
+      "id": "toAccount",
+      "label": "입금계좌",
+      "valueTemplate": "{toBank} {toAccountNumber}"
+    },
+    {
+      "id": "toAccountLabel",
+      "label": "입금통장표기",
+      "valueTemplate": "{toAccountLabel}"
+    },
+    {
+      "id": "fee",
+      "label": "발생 수수료",
+      "valueTemplate": "{feeAmount}원"
+    },
+    {
+      "id": "feePayerType",
+      "label": "수수료 부담",
+      "valueTemplate": "{feePayerType}"
+    },
+    {
+      "id": "cmsCode",
+      "label": "입금인코드",
+      "valueTemplate": "{cmsCode}"
+    },
+    {
+      "id": "memo",
+      "label": "거래메모",
+      "valueTemplate": "{memo}"
+    }
+  ],
+  "uiRules": [
+    "이체 실패 시 처리결과는 '오류'로 표시.",
+    "오류 원인 메시지가 화면에 함께 표시됨.",
+    "상세내역 아코디언으로 이체 세부 정보 확인 가능.",
+    "추가이체 버튼으로 재시도 가능.",
+    "이체내역 버튼으로 이체 결과 내역 확인 가능.",
+    "공유 버튼은 실패 화면에서 미제공."
+  ],
+  "actions": [
+    {
+      "id": "viewDetail",
+      "label": "상세내역",
+      "type": "accordion"
+    },
+    {
+      "id": "additionalTransfer",
+      "label": "추가이체",
+      "type": "primary"
+    },
+    {
+      "id": "retry",
+      "label": "다시 시도",
+      "type": "secondary",
+      "goto": "N_TR_010103"
+    },
+    {
+      "id": "cancel",
+      "label": "취소",
+      "type": "secondary",
+      "goto": null
+    }
+  ],
+  "nextStepId": null,
+  "agentMessages": {
+    "fail": "이체 처리 중 오류가 발생했습니다.\n\n**오류 내용:** {errorMessage}\n\n다시 시도하시겠습니까?",
+    "retryGuide": "이체에 실패했습니다. 잠시 후 다시 시도해주세요.\n\n오류가 반복될 경우 고객센터로 문의해주세요."
+  }
+}

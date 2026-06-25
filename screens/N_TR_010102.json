@@ -1,0 +1,110 @@
+{
+  "screenId": "N_TR_010102",
+  "screenName": "이체금액입력",
+  "figmaNodeId": "32:4073",
+  "description": "이체금액 입력 화면. 이체가능금액 범위 내 입력 시 정상 처리, 초과 시 오류 메시지 표시. 출금계좌 타행(오픈뱅킹) 선택 시 1일 최대 1천만원 이하 제한. [전액] 탭 시 이체가능금액 자동 입력(최대 999,999,999,999원). 금액 입력 전까지 다음 버튼 비활성화.",
+  "title": "얼마를 보낼까요?",
+  "guideText": "이체할 금액을 입력해주세요.",
+  "displayInfo": [
+    {
+      "id": "fromAccount",
+      "label": "출금계좌",
+      "valueTemplate": "{fromBank} {fromAccountNumber}  {availableAmount}원",
+      "screenRef": "공통_출금계좌선택",
+      "bottomSheetRef": ["N_CO_010301_B01", "N_CO_010301_B02"]
+    },
+    {
+      "id": "availableAmount",
+      "label": "이체가능금액",
+      "valueTemplate": "{availableAmount}원"
+    }
+  ],
+  "inputFields": [
+    {
+      "id": "amount",
+      "label": "이체금액",
+      "type": "number",
+      "unit": "원",
+      "placeholder": "0",
+      "keypadType": "numeric",
+      "required": true
+    }
+  ],
+  "quickButtons": [
+    { "id": "plus_10000",   "label": "+1만",   "action": "addAmount", "value": 10000 },
+    { "id": "plus_50000",   "label": "+5만",   "action": "addAmount", "value": 50000 },
+    { "id": "plus_100000",  "label": "+10만",  "action": "addAmount", "value": 100000 },
+    { "id": "plus_1000000", "label": "+100만", "action": "addAmount", "value": 1000000 },
+    { "id": "all",          "label": "전액",   "action": "setMaxAmount" }
+  ],
+  "uiRules": [
+    "금액 입력 전까지 다음(완료) 버튼은 비활성화 상태입니다.",
+    "금액이 이체가능금액 범위 내이면 버튼 활성화, 범위 초과 시 오류 메시지를 표시합니다.",
+    "[전액] 버튼 탭 시 출금계좌의 이체가능금액이 자동 입력됩니다. 이체가능금액이 999,999,999,999원 초과 시 '999,999,999,999원'으로 출력됩니다.",
+    "출금계좌 타행(오픈뱅킹) 선택 시 1일 최대 1천만원 이하로만 이체 가능합니다 (금융결제원 총금액 한도).",
+    "출금계좌 미선택 시 이체가능금액 미표시.",
+    "금액 표기 방식: 숫자+한글 표기 (예: 20만원).",
+    "타행 출금 선택 시 이체금액 1천만원 이상 입력하면 안내 메시지를 노출합니다."
+  ],
+  "mockData": {
+    "fromBank": "신한",
+    "fromAccountNumber": "110-541-888111",
+    "availableAmount": 3200000
+  },
+  "actions": [
+    {
+      "id": "complete",
+      "label": "완료",
+      "type": "primary",
+      "enabledWhen": ["amount"]
+    }
+  ],
+  "alerts": [
+    {
+      "id": "open_banking_limit",
+      "message": "다른은행 계좌에서 이체하는 경우, 1,000만원 이하로 입력해주세요.",
+      "trigger": "출금계좌 타행(오픈뱅킹) 선택 시, 이체금액 1,000만원 이상 입력할 경우",
+      "actions": ["확인"]
+    },
+    {
+      "id": "account_unverifiable",
+      "message": "조회할 수 없는 계좌번호입니다. 입력하신 계좌번호를 다시 확인해주세요.",
+      "trigger": "입금계좌 조회 실패 시"
+    }
+  ],
+  "validations": [
+    {
+      "field": "amount",
+      "rules": [
+        { "type": "required",      "message": "이체금액을 입력해주세요." },
+        { "type": "min", "value": 1, "message": "이체금액은 1원 이상이어야 합니다." },
+        { "type": "max", "value": "{availableAmount}", "message": "이체가능금액을 초과했습니다." },
+        { "type": "transferLimit", "message": "1회 이체 한도를 초과했습니다." },
+        {
+          "type": "openBankingLimit",
+          "condition": "출금계좌가 타행(오픈뱅킹)인 경우",
+          "value": 10000000,
+          "message": "다른은행 계좌에서 이체하는 경우, 1,000만원 이하로 입력해주세요."
+        }
+      ]
+    }
+  ],
+  "errorMessages": {
+    "amount_over_balance": "이체가능금액({availableAmount}원)을 초과했습니다.",
+    "amount_over_limit":   "1회 이체 한도를 초과했습니다. 한도 변경 후 이용해주세요.",
+    "amount_below_min":    "이체금액은 1원 이상 입력해주세요.",
+    "open_banking_over_limit": "다른은행 계좌에서 이체하는 경우, 1,000만원 이하로 입력해주세요."
+  },
+  "nextStepId": {
+    "default": "N_TR_010103",
+    "conditions": [
+      { "if": "amount > dailyLimit", "goto": "N_TR_100102_P01" }
+    ]
+  },
+  "agentMessages": {
+    "guide": "이체할 금액을 입력해주세요.\n\n- 출금계좌: {fromBank} {fromAccountNumber}\n- 이체가능금액: **{availableAmount}원**\n\n금액을 직접 입력하거나 빠른 금액 버튼을 이용하세요.",
+    "amountEntered": "**{amount}원**을 입력하셨습니다. 이체를 진행할까요?",
+    "overLimit": "입력하신 금액이 1회 이체 한도를 초과합니다.\n한도 변경이 필요하시면 이체한도 변경 메뉴를 이용해주세요.",
+    "openBankingLimit": "다른은행 계좌에서 이체하는 경우, 1,000만원 이하로 입력해주세요.\n출금계좌를 신한은행 계좌로 변경하시면 한도 제한 없이 이체할 수 있습니다."
+  }
+}

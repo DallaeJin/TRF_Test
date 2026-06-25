@@ -1,0 +1,50 @@
+{
+  "screenId": "공통_계좌비밀번호입력",
+  "screenName": "계좌비밀번호입력",
+  "figmaNodeId": "32:4886",
+  "title": "계좌 비밀번호 입력",
+  "guideText": "출금 계좌 비밀번호 4자리를 입력해주세요.",
+  "inputFields": [
+    {
+      "id": "password",
+      "label": "계좌 비밀번호",
+      "type": "password",
+      "length": 4,
+      "keypadType": "numeric_secure",
+      "placeholder": "● ● ● ●",
+      "required": true,
+      "masking": true
+    }
+  ],
+  "mockData": {
+    "correctPassword": "1234",
+    "maxRetryCount": 5,
+    "currentRetryCount": 0
+  },
+  "validations": [
+    {
+      "field": "password",
+      "rules": [
+        { "type": "required", "message": "비밀번호를 입력해주세요." },
+        { "type": "length",   "value": 4, "message": "비밀번호는 4자리입니다." }
+      ]
+    }
+  ],
+  "errorMessages": {
+    "wrong_password":    "비밀번호가 일치하지 않습니다. ({retryCount}/{maxRetryCount}회)",
+    "account_locked":    "비밀번호 오류 횟수를 초과하여 계좌가 잠겼습니다. 영업점을 방문해주세요.",
+    "retry_warning":     "비밀번호 오류 {retryCount}회 남았습니다."
+  },
+  "nextStepId": {
+    "default": null,
+    "conditions": [
+      { "if": "password_correct",   "goto": "__caller_next__" },
+      { "if": "account_locked",     "goto": "공통_계좌잠금안내" }
+    ]
+  },
+  "agentMessages": {
+    "guide":         "출금 계좌 비밀번호 4자리를 입력해주세요.",
+    "wrongPassword": "비밀번호가 일치하지 않습니다. **{remainingCount}회** 더 오류 시 계좌가 잠깁니다.",
+    "locked":        "비밀번호 오류 횟수를 초과하여 계좌가 잠겼습니다.\n가까운 영업점을 방문해주세요."
+  }
+}

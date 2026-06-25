@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOL-Biz 챗봇 테스트</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/tokyo-night-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #005DF9;
+      --primary-light: #EFF5FF;
+      --bg: #F0F2F5;
+      --white: #FFFFFF;
+      --text: #121315;
+      --text-muted: #576072;
+      --border: #DCE2ED;
+      --radius: 12px;
+      /* debug panel */
+      --dbg-bg: #16161e;
+      --dbg-surface: #1f2335;
+      --dbg-border: #2a2f4a;
+      --dbg-text: #c0caf5;
+      --dbg-muted: #565f89;
+      --col-green: #9ece6a;
+      --col-blue: #7aa2f7;
+      --col-orange: #ff9e64;
+      --col-purple: #bb9af7;
+      --col-red: #f7768e;
+    }
+
+    body { font-family: -apple-system, 'Pretendard', 'Segoe UI', sans-serif; background: var(--bg); height: 100vh; display: flex; flex-direction: column; color: var(--text); overflow: hidden; }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .hd-left { display: flex; align-items: center; gap: 10px; }
+    .hd-logo { font-size: 20px; }
+    .hd-title { font-size: 15px; font-weight: 700; }
+    .hd-badges { display: flex; gap: 6px; margin-left: 6px; }
+    .badge { font-size: 11px; padding: 3px 9px; border-radius: 20px; font-weight: 600; white-space: nowrap; }
+    .badge-none  { background: var(--bg); color: var(--text-muted); }
+    .badge-flow  { background: var(--primary); color: #fff; }
+    .badge-step  { background: var(--primary-light); color: var(--primary); }
+    .reset-btn { background: none; border: 1px solid var(--border); color: var(--text-muted); padding: 5px 13px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+    .reset-btn:hover { background: var(--bg); color: var(--text); }
+
+    /* ── LAYOUT ── */
+    main { display: grid; grid-template-columns: 1fr 440px; flex: 1; overflow: hidden; }
+
+    /* ── CHAT PANEL ── */
+    .chat-panel { display: flex; flex-direction: column; overflow: hidden; }
+
+    .messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+
+    .welcome { text-align: center; padding: 48px 20px; }
+    .welcome-icon { font-size: 40px; margin-bottom: 12px; }
+    .welcome h2 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .welcome p  { font-size: 13px; color: var(--text-muted); }
+    .hints { display: flex; gap: 8px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+    .hint-chip { background: var(--white); border: 1px solid var(--border); border-radius: 20px; padding: 6px 14px; font-size: 13px; cursor: pointer; transition: all .15s; }
+    .hint-chip:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+
+    /* quick action chips below bot bubble */
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .quick-chip { background: var(--white); border: 1.5px solid var(--primary); border-radius: 20px; padding: 5px 14px; font-size: 13px; font-weight: 600; color: var(--primary); cursor: pointer; transition: all .15s; }
+    .quick-chip:hover { background: var(--primary); color: #fff; }
+
+    .message { display: flex; flex-direction: column; max-width: 78%; }
+    .message.user { align-self: flex-end; align-items: flex-end; }
+    .message.bot  { align-self: flex-start; align-items: flex-start; }
+    .msg-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+
+    .msg-bubble { padding: 11px 15px; border-radius: var(--radius); font-size: 14px; line-height: 1.65; }
+    .message.user .msg-bubble { background: var(--primary); color: #fff; border-radius: var(--radius) var(--radius) 4px var(--radius); }
+    .message.bot  .msg-bubble { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius) var(--radius) var(--radius) 4px; }
+
+    /* markdown inside bot bubble */
+    .msg-bubble p { margin: 3px 0; }
+    .msg-bubble h1,.msg-bubble h2,.msg-bubble h3 { font-size: 14px; margin: 8px 0 3px; }
+    .msg-bubble ul,.msg-bubble ol { padding-left: 18px; margin: 4px 0; }
+    .msg-bubble li { margin: 2px 0; }
+    .msg-bubble table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 13px; }
+    .msg-bubble th,.msg-bubble td { border: 1px solid var(--border); padding: 5px 10px; text-align: left; }
+    .msg-bubble th { background: var(--bg); font-weight: 600; }
+    .msg-bubble code { background: rgba(0,0,0,.07); padding: 1px 5px; border-radius: 4px; font-family: monospace; font-size: 12px; }
+    .msg-bubble strong { font-weight: 700; }
+    .message.user .msg-bubble table th { background: rgba(255,255,255,.15); }
+    .message.user .msg-bubble th,.message.user .msg-bubble td { border-color: rgba(255,255,255,.3); }
+    .message.user .msg-bubble code { background: rgba(255,255,255,.2); }
+
+    /* typing */
+    .typing .msg-bubble { padding: 14px 17px; }
+    .dots { display: flex; gap: 4px; }
+    .dots span { width: 6px; height: 6px; background: var(--text-muted); border-radius: 50%; animation: dot 1.2s infinite; }
+    .dots span:nth-child(2) { animation-delay: .2s; }
+    .dots span:nth-child(3) { animation-delay: .4s; }
+    @keyframes dot { 0%,80%,100% { transform:scale(.6); opacity:.4; } 40% { transform:scale(1); opacity:1; } }
+
+    /* input */
+    .input-area { padding: 14px 18px; background: var(--white); border-top: 1px solid var(--border); display: flex; gap: 8px; }
+    .input-area input { flex:1; padding: 10px 16px; border: 1px solid var(--border); border-radius: 24px; font-size: 14px; outline: none; transition: border-color .15s; }
+    .input-area input:focus { border-color: var(--primary); }
+    .send-btn { background: var(--primary); color: #fff; border: none; border-radius: 24px; padding: 10px 20px; font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity .15s; }
+    .send-btn:hover { opacity: .88; }
+    .send-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+    /* ── DEBUG PANEL ── */
+    .debug-panel { background: var(--dbg-bg); border-left: 1px solid var(--dbg-border); display: flex; flex-direction: column; overflow: hidden; }
+
+    .dbg-header { padding: 14px 16px 0; border-bottom: 1px solid var(--dbg-border); flex-shrink: 0; }
+    .dbg-title { font-size: 10px; font-weight: 700; color: var(--dbg-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+    .dbg-tabs { display: flex; }
+    .dbg-tab { padding: 7px 14px; font-size: 12px; font-weight: 600; color: var(--dbg-muted); background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer; transition: all .15s; }
+    .dbg-tab:hover { color: var(--dbg-text); }
+    .dbg-tab.active { color: var(--col-blue); border-bottom-color: var(--col-blue); }
+
+    .dbg-content { flex:1; overflow-y: auto; padding: 14px; display: none; }
+    .dbg-content.active { display: block; }
+
+    /* status row */
+    .status-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .stat-box { background: var(--dbg-surface); border: 1px solid var(--dbg-border); border-radius: 7px; padding: 7px 10px; font-size: 11px; min-width: 0; }
+    .stat-box .s-label { color: var(--dbg-muted); display: block; margin-bottom: 2px; }
+    .stat-box .s-value { color: var(--dbg-text); font-weight: 600; font-family: monospace; word-break: break-all; }
+    .stat-box .s-value.ok { color: var(--col-green); }
+    .stat-box .s-value.dim { color: var(--dbg-muted); }
+
+    /* section title */
+    .sec-title { font-size: 10px; font-weight: 700; color: var(--dbg-muted); text-transform: uppercase; letter-spacing: .7px; margin: 14px 0 7px; }
+    .sec-title:first-child { margin-top: 0; }
+
+    /* file card */
+    .file-card { background: var(--dbg-surface); border: 1px solid var(--dbg-border); border-radius: 8px; margin-bottom: 7px; overflow: hidden; }
+    .fc-head { display: flex; align-items: center; gap: 8px; padding: 9px 11px; cursor: pointer; user-select: none; }
+    .fc-head:hover { background: rgba(255,255,255,.03); }
+    .fc-icon { font-size: 13px; }
+    .fc-info { flex: 1; min-width: 0; }
+    .fc-file { font-size: 12px; font-weight: 600; color: var(--col-orange); font-family: monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fc-reason { font-size: 11px; color: var(--dbg-muted); margin-top: 1px; }
+    .fc-detail { font-size: 11px; color: var(--col-purple); margin-top: 1px; }
+    .fc-type { font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700; text-transform: uppercase; flex-shrink: 0; }
+    .type-flow   { background: rgba(122,162,247,.15); color: var(--col-blue); }
+    .type-screen { background: rgba(158,206,106,.15); color: var(--col-green); }
+    .fc-chevron { font-size: 9px; color: var(--dbg-muted); transition: transform .2s; flex-shrink: 0; }
+    .file-card.open .fc-chevron { transform: rotate(180deg); }
+    .fc-body { display: none; border-top: 1px solid var(--dbg-border); padding: 0 11px 11px; }
+    .file-card.open .fc-body { display: block; }
+    .fc-body pre { margin-top: 10px; border-radius: 6px; font-size: 11px; line-height: 1.5; overflow-x: auto; }
+    .fc-body pre code { padding: 10px !important; }
+
+    /* data grid */
+    .data-row { display: flex; gap: 8px; font-size: 12px; font-family: monospace; background: var(--dbg-surface); border-radius: 5px; padding: 5px 8px; margin-bottom: 4px; border: 1px solid var(--dbg-border); }
+    .dk { color: var(--col-blue); min-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dv { color: var(--col-green); flex: 1; word-break: break-all; }
+
+    /* all files list */
+    .all-item { display: flex; gap: 8px; padding: 8px 10px; background: var(--dbg-surface); border: 1px solid var(--dbg-border); border-radius: 7px; margin-bottom: 5px; align-items: flex-start; }
+    .all-num { font-size: 10px; color: var(--dbg-muted); font-family: monospace; min-width: 18px; padding-top: 2px; }
+    .all-info { flex: 1; min-width: 0; }
+    .all-file { font-size: 12px; font-weight: 600; color: var(--col-orange); font-family: monospace; display: block; }
+    .all-reason { font-size: 11px; color: var(--dbg-muted); display: block; margin-top: 1px; }
+    .all-detail { font-size: 11px; color: var(--col-purple); display: block; margin-top: 1px; }
+
+    /* json viewer */
+    .json-legend { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--dbg-muted); margin-bottom: 9px; padding: 6px 9px; background: var(--dbg-surface); border-radius: 6px; border: 1px solid var(--dbg-border); }
+    .legend-dot { width: 10px; height: 10px; background: rgba(255,158,100,.35); border: 1px solid rgba(255,158,100,.6); border-radius: 2px; flex-shrink: 0; }
+    .json-viewer pre { border-radius: 8px; font-size: 11px; line-height: 1.5; }
+    .accessed-key { background: rgba(255,158,100,.25) !important; border-radius: 3px; outline: 1px solid rgba(255,158,100,.5); }
+
+    /* empty */
+    .empty { text-align: center; color: var(--dbg-muted); font-size: 13px; padding: 40px 16px; line-height: 1.7; }
+
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--dbg-border); border-radius: 2px; }
+    .messages::-webkit-scrollbar-thumb { background: var(--border); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="hd-left">
+    <span class="hd-logo">🏦</span>
+    <span class="hd-title">SOL-Biz 챗봇 테스트</span>
+    <div class="hd-badges">
+      <span class="badge badge-none" id="badge-flow">플로우 없음</span>
+      <span class="badge badge-none" id="badge-step">대기 중</span>
+    </div>
+  </div>
+  <button class="reset-btn" onclick="resetSession()">↺ 새 대화</button>
+</header>
+
+<main>
+  <!-- ── 채팅 패널 ── -->
+  <div class="chat-panel">
+    <div class="messages" id="messages">
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">🏦</div>
+        <h2>SOL-Biz AI 챗봇</h2>
+        <p>업무를 요청하면 단계별로 안내해드립니다.<br>오른쪽 패널에서 로드된 JSON 데이터를 확인할 수 있습니다.</p>
+        <div class="hints">
+          <span class="hint-chip" onclick="fillAndSend('이체하고 싶어')">💸 이체하고 싶어</span>
+          <span class="hint-chip" onclick="fillAndSend('송금하고 싶어')">📤 송금하고 싶어</span>
+        </div>
+      </div>
+    </div>
+    <div class="input-area">
+      <input id="msg-input" type="text" placeholder="메시지를 입력하세요..."
+             onkeydown="if(event.key==='Enter' && !event.shiftKey && !event.isComposing) sendMessage()" />
+      <button class="send-btn" id="send-btn" onclick="sendMessage()">전송</button>
+    </div>
+  </div>
+
+  <!-- ── 디버그 패널 ── -->
+  <div class="debug-panel">
+    <div class="dbg-header">
+      <div class="dbg-title">🔍 JSON 인스펙터</div>
+      <div class="dbg-tabs">
+        <button class="dbg-tab active" onclick="switchTab('turn',this)">이번 턴</button>
+        <button class="dbg-tab" onclick="switchTab('all',this)">전체 파일</button>
+        <button class="dbg-tab" onclick="switchTab('json',this)">화면 JSON</button>
+      </div>
+    </div>
+
+    <div id="tab-turn" class="dbg-content active">
+      <div class="empty">대화를 시작하면<br>이번 턴에 로드된 JSON 정보가 표시됩니다.</div>
+    </div>
+
+    <div id="tab-all" class="dbg-content">
+      <div class="empty">세션 중 로드된<br>모든 파일이 순서대로 표시됩니다.</div>
+    </div>
+
+    <div id="tab-json" class="dbg-content">
+      <div class="empty">현재 화면의<br>전체 JSON이 표시됩니다.<br><br><span style="font-size:11px;opacity:.6">참조된 필드는 주황색으로 표시됩니다.</span></div>
+    </div>
+  </div>
+</main>
+
+<script>
+  marked.setOptions({ breaks: true, gfm: true });
+
+  const SESSION_ID = 'sol_' + Date.now();
+  let sending = false;
+
+  // ── Tab switching ──
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.dbg-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.dbg-content').forEach(c => c.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    document.getElementById(`tab-${tab}`).classList.add('active');
+  }
+
+  // ── Input helpers ──
+  function fillAndSend(text) {
+    document.getElementById('msg-input').value = text;
+    sendMessage();
+  }
+
+  // ── Send message ──
+  async function sendMessage() {
+    if (sending) return;
+    const input = document.getElementById('msg-input');
+    const msg = input.value.trim();
+    if (!msg) return;
+    sending = true;
+    input.value = '';
+
+    const welcome = document.getElementById('welcome');
+    if (welcome) welcome.remove();
+
+    appendMsg('user', msg);
+    showTyping();
+    document.getElementById('send-btn').disabled = true;
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId: SESSION_ID, message: msg }),
+      });
+      const data = await res.json();
+      hideTyping();
+
+      if (data.error) {
+        appendMsg('bot', `⚠️ **오류:** ${data.error}`, []);
+      } else {
+        appendMsg('bot', data.response, data.quickActions || []);
+        updateDebug(data.debug);
+      }
+
+    } catch (e) {
+      hideTyping();
+      appendMsg('bot', '⚠️ 서버 연결 오류가 발생했습니다.', []);
+    } finally {
+      sending = false;
+      document.getElementById('send-btn').disabled = false;
+    }
+  }
+
+  // ── Append chat message ──
+  function appendMsg(role, text, quickActions) {
+    const msgs = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = `message ${role}`;
+
+    const lbl = document.createElement('div');
+    lbl.className = 'msg-label';
+    lbl.textContent = role === 'user' ? '나' : 'SOL-Biz 챗봇';
+
+    const bub = document.createElement('div');
+    bub.className = 'msg-bubble';
+    bub.innerHTML = role === 'bot' ? marked.parse(text) : escHtml(text);
+
+    div.appendChild(lbl);
+    div.appendChild(bub);
+
+    // quick action chips (bot only)
+    if (role === 'bot' && quickActions && quickActions.length > 0) {
+      const chips = document.createElement('div');
+      chips.className = 'quick-chips';
+      quickActions.forEach(action => {
+        const chip = document.createElement('button');
+        chip.className = 'quick-chip';
+        chip.textContent = action;
+        chip.onclick = () => {
+          // disable all chips in this group after one is clicked
+          chips.querySelectorAll('.quick-chip').forEach(c => c.disabled = true);
+          chips.style.opacity = '0.5';
+          fillAndSend(action);
+        };
+        chips.appendChild(chip);
+      });
+      div.appendChild(chips);
+    }
+
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function showTyping() {
+    const msgs = document.getElementById('messages');
+    const d = document.createElement('div');
+    d.id = 'typing'; d.className = 'message bot typing';
+    d.innerHTML = `<div class="msg-label">SOL-Biz 챗봇</div>
+      <div class="msg-bubble"><div class="dots"><span></span><span></span><span></span></div></div>`;
+    msgs.appendChild(d);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+  function hideTyping() { document.getElementById('typing')?.remove(); }
+
+  // ── Update debug panel ──
+  function updateDebug(dbg) {
+    // Header badges
+    if (dbg.currentFlow) {
+      const fb = document.getElementById('badge-flow');
+      fb.className = 'badge badge-flow';
+      fb.textContent = dbg.currentFlow;
+    }
+    if (dbg.currentStep) {
+      const sb = document.getElementById('badge-step');
+      sb.className = 'badge badge-step';
+      sb.textContent = dbg.currentStep;
+    }
+
+    renderTurn(dbg);
+    renderAll(dbg);
+    renderJson(dbg);
+  }
+
+  // ── 이번 턴 ──
+  function renderTurn(dbg) {
+    const el = document.getElementById('tab-turn');
+    let h = '';
+
+    // Status
+    h += `<div class="status-row">
+      <div class="stat-box" style="flex:1">
+        <span class="s-label">플로우</span>
+        <span class="s-value ${dbg.currentFlow ? 'ok' : 'dim'}">${dbg.currentFlow || '없음'}</span>
+      </div>
+      <div class="stat-box" style="flex:1">
+        <span class="s-label">현재 단계</span>
+        <span class="s-value">${dbg.currentStep || '없음'}</span>
+      </div>
+    </div>`;
+
+    // Loaded files this turn
+    const files = dbg.turnLoaded || [];
+    h += `<div class="sec-title">로드된 파일 — 이번 턴 (${files.length}개)</div>`;
+    if (files.length === 0) {
+      h += `<div style="font-size:12px;color:var(--dbg-muted);padding:8px 0">없음</div>`;
+    } else {
+      files.forEach((f, i) => {
+        const icon = f.type === 'flow' ? '🗺️' : '📄';
+        const tc   = f.type === 'flow' ? 'type-flow' : 'type-screen';
+        const tl   = f.type === 'flow' ? 'FLOW' : 'SCREEN';
+        const pj   = JSON.stringify(f.preview || {}, null, 2);
+        h += `<div class="file-card" id="fc${i}">
+          <div class="fc-head" onclick="toggleCard('fc${i}')">
+            <span class="fc-icon">${icon}</span>
+            <div class="fc-info">
+              <div class="fc-file">${f.file}</div>
+              <div class="fc-reason">${f.reason}</div>
+              ${f.detail ? `<div class="fc-detail">${escHtml(f.detail)}</div>` : ''}
+            </div>
+            <span class="fc-type ${tc}">${tl}</span>
+            <span class="fc-chevron">▼</span>
+          </div>
+          <div class="fc-body">
+            <pre><code class="language-json">${escHtml(pj)}</code></pre>
+          </div>
+        </div>`;
+      });
+    }
+
+    // Extracted data this turn
+    const ext = dbg.extractedData || {};
+    if (Object.keys(ext).length > 0) {
+      h += `<div class="sec-title">이번 턴 추출 데이터</div>`;
+      Object.entries(ext).forEach(([k, v]) => {
+        h += `<div class="data-row"><span class="dk">${k}</span><span class="dv">${JSON.stringify(v)}</span></div>`;
+      });
+    }
+
+    // Cumulative collected data
+    const col = dbg.collectedData || {};
+    if (Object.keys(col).length > 0) {
+      h += `<div class="sec-title">누적 수집 데이터</div>`;
+      Object.entries(col).forEach(([k, v]) => {
+        h += `<div class="data-row"><span class="dk">${k}</span><span class="dv">${JSON.stringify(v)}</span></div>`;
+      });
+    }
+
+    // Accessed fields
+    const af = dbg.accessedFields || [];
+    if (af.length > 0) {
+      h += `<div class="sec-title">참조된 JSON 필드</div>`;
+      af.forEach(f => {
+        h += `<div class="data-row"><span class="dk">${f}</span><span class="dv" style="color:var(--col-orange)">↑ 참조됨</span></div>`;
+      });
+    }
+
+    el.innerHTML = h;
+    el.querySelectorAll('pre code').forEach(b => hljs.highlightElement(b));
+  }
+
+  // ── 전체 파일 ──
+  function renderAll(dbg) {
+    const el = document.getElementById('tab-all');
+    const files = dbg.allLoadedFiles || [];
+    if (files.length === 0) {
+      el.innerHTML = `<div class="empty">로드된 파일이 없습니다.</div>`;
+      return;
+    }
+    let h = `<div class="sec-title">세션 전체 로드 파일 (${files.length}개)</div>`;
+    files.forEach((f, i) => {
+      const isFlow = f.file.startsWith('flows/');
+      const icon = isFlow ? '🗺️' : '📄';
+      const tc = isFlow ? 'type-flow' : 'type-screen';
+      const tl = isFlow ? 'FLOW' : 'SCREEN';
+      h += `<div class="all-item">
+        <div class="all-num">#${i+1}</div>
+        <div class="all-info">
+          <span class="fc-icon">${icon}</span>
+          <span class="all-file">${f.file}</span>
+          <span class="all-reason">${f.reason}</span>
+          ${f.detail ? `<span class="all-detail">${escHtml(f.detail)}</span>` : ''}
+        </div>
+        <span class="fc-type ${tc}">${tl}</span>
+      </div>`;
+    });
+    el.innerHTML = h;
+  }
+
+  // ── 화면 JSON ──
+  function renderJson(dbg) {
+    const el = document.getElementById('tab-json');
+    if (!dbg.currentScreenJson) {
+      el.innerHTML = `<div class="empty">현재 로드된 화면 JSON이 없습니다.</div>`;
+      return;
+    }
+
+    const af = dbg.accessedFields || [];
+    const jsonStr = JSON.stringify(dbg.currentScreenJson, null, 2);
+    let h = '';
+
+    if (af.length > 0) {
+      h += `<div class="json-legend">
+        <div class="legend-dot"></div>
+        참조된 필드: ${af.map(f => `<strong style="color:var(--col-orange)">${f}</strong>`).join(', ')}
+      </div>`;
+    }
+    h += `<div class="json-viewer"><pre><code class="language-json" id="json-code">${escHtml(jsonStr)}</code></pre></div>`;
+    el.innerHTML = h;
+
+    const codeEl = el.querySelector('#json-code');
+    hljs.highlightElement(codeEl);
+
+    // Highlight accessed fields
+    if (af.length > 0) {
+      let html = codeEl.innerHTML;
+      af.forEach(field => {
+        // After highlight.js, keys appear as: <span class="hljs-attr">"fieldname"</span>
+        const pattern = new RegExp(
+          `(<span class="hljs-attr">)("${escapeRe(field)}")(<\/span>)`,
+          'g'
+        );
+        html = html.replace(pattern, `$1<mark class="accessed-key">$2</mark>$3`);
+      });
+      codeEl.innerHTML = html;
+    }
+  }
+
+  // ── Toggle file card ──
+  function toggleCard(id) {
+    const el = document.getElementById(id);
+    el.classList.toggle('open');
+    if (el.classList.contains('open')) {
+      el.querySelectorAll('pre code').forEach(b => {
+        if (!b.dataset.highlighted) hljs.highlightElement(b);
+      });
+    }
+  }
+
+  // ── Reset ──
+  async function resetSession() {
+    await fetch('/api/reset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId: SESSION_ID }),
+    }).catch(() => {});
+
+    location.reload();
+  }
+
+  // ── Utilities ──
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function escapeRe(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  }
+</script>
+</body>
+</html>
